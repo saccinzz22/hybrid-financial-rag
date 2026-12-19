@@ -1,6 +1,10 @@
 # Folio Research · Hybrid financial QA
 
-Explore historical financial questions across 57,638 [BEIR FiQA-2018](https://huggingface.co/datasets/BeIR/fiqa) passages. Compare exact terms with semantic matches, inspect ranked evidence and follow cited extracts to the original document IDs. Educational retrieval research only. The discussion archive can be wrong or outdated.
+[Live app](https://hybrid-financial-rag-s22.onrender.com) · [API reference](https://hybrid-financial-rag-s22.onrender.com/docs) · [Health](https://hybrid-financial-rag-s22.onrender.com/health)
+
+The free service sleeps when idle. Allow about a minute for the first request.
+
+Explore historical financial questions across 57,638 [BEIR FiQA-2018](https://huggingface.co/datasets/BeIR/fiqa) passages. Compare exact terms with semantic matches, inspect ranked evidence and follow quotations to the original document IDs. Educational retrieval research only. The discussion archive can be wrong or outdated.
 
 ![Question, cited extracts and ranked evidence](docs/research.png)
 
@@ -34,7 +38,7 @@ All scores ×100. Each row below uses the same 648 judged questions. Warm local 
 |Original fusion|40.06|47.00|49.16|66.51|31.76 / 38.07|
 |Selected fusion|41.06|48.51|48.95|67.45|29.22 / 36.84|
 
-The 2.50% relative NDCG gain costs some recall. R@200 falls from 79.16 to 76.10 because the selected pools contain at most 150 unique hits. Sequential timings can include warm-up effects. The [original seed-42 sample](results/historical.json) is a separate comparison. Prior exposure during tuning is unknown. On those 50 queries, [replay](results/sample.json) reproduced 28.01 / 35.41 / 39.17 for sparse, dense and original fusion. Selected fusion fell to 36.77 and reached 38.21 after rescoring 20 candidates with BGE v2-m3, batch 8, limit 256 tokens. Historical depth-100 reranking scored 40.57.
+The 2.50% relative NDCG gain costs some recall. R@200 falls from 79.16 to 76.10 because the selected pools contain at most 150 unique hits. Sequential timings can include warm-up effects. The [original seed-42 sample](results/historical.json) is a separate comparison. Prior exposure during tuning is unknown. On those 50 queries, [replay](results/sample.json) reproduced 28.01 / 35.41 / 39.17 for sparse, dense and original fusion. Selected fusion fell to 36.77 and reached 38.21 after rescoring 20 candidates with BGE v2-m3, batch 8, limit 256 tokens. A fresh [depth-100 replay](results/reproduced.json) of the original BGE reranker scored 40.5727, matching the historical 40.57. Mean latency was 28,109.75 ms, p95 was 33,352.77 ms and peak process RSS reached 3,074 MiB.
 
 **Serving path.** live.py uses quantized ONNX BGE queries and signed 8-bit versions of the same 768-dimensional document vectors. Memory-mapped postings and vectors avoid loading the corpus into Python objects. SQLite serves only the selected passages. The CPU MiniLM cross-encoder rescores ten hits. Local CPU NDCG is 23.96 / 40.04 / 40.69 / 39.43. Hybrid remains the default. Comparing all four took 329 ms mean and 374 ms p95 locally. These benchmarks measure rankings only. No generation quality score is claimed.
 
@@ -64,6 +68,6 @@ Open http://localhost:8000 and /docs. POST /ask, /search or /compare with `{"que
 
 Use render.yaml with bash build.sh and one worker. The hosted builder downloads pinned public model conversions and the original corpus. For a new installation run build_live.py locally after indexing. Split indexes/fiqa-int8.npy into 4,000,000-byte pieces with `split -b 4000000 indexes/fiqa-int8.npy part-`. Upload part-aa through part-al to a **private** Supabase bucket fiqa-private-vectors. Set VECTOR_HASH in build_live.py to the trusted local file's SHA-256 if regenerated on different hardware. Apply supabase/001_counts.sql and configure the backend-only variables from .env.example. For a separate Vercel frontend use web/ with NEXT_PUBLIC_API_URL and allow that exact origin on the API. The free service can sleep between requests.
 
-The default extractive path chooses sentences with matching question terms. Optional Gemini selection requires a free-only project, GEMINI_API_KEY and GEMINI_FREE_ONLY=1. It sends only the question and shortlisted sentences. The selector returns indices, so it cannot add invented citations. Ten selection attempts per process per UTC day, reset on restart. On failure the service uses the local extraction path. Support filtering is heuristic and may miss paraphrases or return irrelevant extracts. Future work includes independent answer-quality judgments and larger reranking studies.
+The default extractive path chooses sentences with matching question terms. Optional Gemini synthesis requires a free-only project, GEMINI_API_KEY and GEMINI_FREE_ONLY=1. It sends only the question and shortlisted sentences. The response contains a short summary and candidate indices. Server code maps indices to genuine excerpts, filters unsupported numbers and checks word overlap. These checks cannot establish entailment. Ten generation attempts per process per UTC day, reset on restart. On failure the service uses the local extraction path. Support filtering is heuristic and may miss paraphrases or return irrelevant extracts. Future work includes independent answer-quality judgments and larger reranking studies.
 
 Source excerpts are truncated and attributed by ID under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Model sources include [BGE base](https://huggingface.co/BAAI/bge-base-en-v1.5), [BGE reranker](https://huggingface.co/BAAI/bge-reranker-v2-m3) and [MiniLM](https://huggingface.co/Xenova/ms-marco-MiniLM-L-6-v2). Weights, vectors, raw data and indexes stay outside Git.

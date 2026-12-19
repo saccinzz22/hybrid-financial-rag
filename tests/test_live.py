@@ -48,3 +48,37 @@ def test_live():
         for _ in range(31):
             r = c.post("/ask", json={})
         assert r.status_code == 429
+
+
+def test_grounded_summary(monkeypatch):
+    import answers
+
+    docs = [
+        {
+            "id": "17",
+            "text": "An emergency fund covers unexpected expenses such as repairs.",
+        }
+    ]
+    payload = {
+        "indices": [0],
+        "summary": "An emergency fund covers unexpected expenses.",
+    }
+    monkeypatch.setattr(answers, "permit", lambda: True)
+    monkeypatch.setattr(
+        answers, "choose", lambda q, opts: answers.validate(payload, opts)
+    )
+    result = answer("emergency fund", docs)
+    assert result["summary"] == payload["summary"]
+    assert result["evidence"] == [{"id": "17", "quote": docs[0]["text"]}]
+    for invalid in [[-1], [False], [4], ["17"]]:
+        payload["indices"] = invalid
+        assert "summary" not in answer("emergency fund", docs)
+    payload["indices"] = [0]
+    for bad in [
+        "An emergency fund covers 99% of expenses.",
+        "An emergency fund covers expenses [999].",
+        "You should buy an emergency fund.",
+        "Unrelated phrases are unsupported.",
+    ]:
+        payload["summary"] = bad
+        assert "summary" not in answer("emergency fund", docs)

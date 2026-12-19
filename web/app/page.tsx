@@ -33,6 +33,8 @@ type Result = {
   latency_ms: number;
   count: number;
   mode: string;
+  summary?: string;
+  fallback?: string;
   evidence: { id: string; quote: string }[];
   documents: Doc[];
   comparison: Record<string, Doc[]>;
@@ -82,6 +84,13 @@ function Bench() {
           </Button>
         ))}
       </div>
+      {set === 2 && (
+        <p className="mini my-4">
+          Replaying the original depth-100 BGE reranker on this same sample
+          scored 40.57 NDCG@10 and took 28.11 seconds per query on average. The
+          selected BGE run below uses depth 20.
+        </p>
+      )}
       <div className="panel">
         <select
           aria-label="Metric"
@@ -271,6 +280,11 @@ export default function Page() {
                   Compare methods
                 </Button>
               </div>
+              <p className="mini mt-3">
+                Search may send your question and shortlisted quotes to Gemini.
+                Leave out personal information. Compare methods uses retrieval
+                only.
+              </p>
             </fieldset>
           </form>
           {busy ? (
@@ -305,6 +319,8 @@ export default function Page() {
                 <div className="grid md:grid-cols-[1fr_1.25fr] gap-5 items-start">
                   <section className="panel answer">
                     <div className="kicker">{res.mode}</div>
+                    {res.summary && <p className="my-3">{res.summary}</p>}
+                    {res.fallback && <p className="mini">{res.fallback}</p>}
                     {res.evidence.length ? (
                       res.evidence.map((e) => (
                         <blockquote key={e.id + e.quote}>
@@ -380,9 +396,10 @@ export default function Page() {
             <h2>Grounding</h2>
             <p>
               Answers show source quotations. Citation IDs come directly from
-              the retrieved records. An optional Gemini selector can choose
-              quotations when enabled. The service falls back to term overlap,
-              or withholds the answer when support is weak.
+              the retrieved records. Gemini can summarize up to two quotations.
+              Checks on wording and numbers cannot guarantee factual accuracy.
+              The service falls back to term overlap, or withholds the answer
+              when support is weak.
             </p>
             <h2>Evidence limits</h2>
             <p>
