@@ -42,6 +42,7 @@ def models():
     return {
         "encoder": "BGE base English 1.5 · int8",
         "reranker": "MS MARCO MiniLM L6 · int8",
+        "summary_model": os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite"),
         "gemini": bool(
             os.getenv("GEMINI_API_KEY") and os.getenv("GEMINI_FREE_ONLY") == "1"
         ),

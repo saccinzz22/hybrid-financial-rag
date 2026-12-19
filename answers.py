@@ -56,7 +56,7 @@ def choose(question, options):
     }
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
-        + os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+        + os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite")
         + ":generateContent"
     )
     r = httpx.post(
