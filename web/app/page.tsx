@@ -15,11 +15,11 @@ import full from "./full.json";
 import sample from "./sample.json";
 import live from "./serving.json";
 const prompts = [
+  "How does compound interest work?",
   "What is an emergency fund?",
   "What is a credit score?",
   "How do interest rates affect bond prices?",
   "What is the difference between an ETF and a mutual fund?",
-  "How does compound interest work?",
 ];
 const methods: Record<string, string> = {
   bm25: "BM25",
