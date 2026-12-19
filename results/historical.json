@@ -1,0 +1,37 @@
+{
+  "source": "Historical student run. Prior test tuning exposure unknown.",
+  "n": 50,
+  "seed": 42,
+  "depth": 100,
+  "order": [
+    "ndcg10",
+    "r10",
+    "r50",
+    "r100",
+    "r200"
+  ],
+  "BM25": [
+    28.01,
+    30.82,
+    42.38,
+    49.78,
+    54.15
+  ],
+  "Dense": [
+    35.41,
+    41.21,
+    64.86,
+    73.8,
+    80.08
+  ],
+  "Original RRF": [
+    39.17,
+    45.83,
+    62.52,
+    71.65,
+    76.08
+  ],
+  "Original RRF + BGE": [
+    40.57
+  ]
+}

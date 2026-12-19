@@ -1,0 +1,15 @@
+[project]
+name="hybrid-rag"
+version="0.1.0"
+description = "Hybrid retrieval system using BM25, dense retrieval, RRF, and reranking"
+requires-python = ">=3.12"
+
+dependencies = [
+    "datasets",
+    "numpy",
+    "pandas",
+    "bm25s",
+    "tqdm",
+    "sentence-transformers",
+    "flagembedding>=1.4.2",
+]
