@@ -1,8 +1,8 @@
 # Folio Research · Hybrid financial QA
 
-[Live app](https://hybrid-financial-rag-s22.onrender.com) · [API reference](https://hybrid-financial-rag-s22.onrender.com/docs) · [Health](https://hybrid-financial-rag-s22.onrender.com/health)
+**[Live app](https://hybrid-financial-rag-s22.vercel.app)** · [Render mirror](https://hybrid-financial-rag-s22.onrender.com) · [API reference](https://hybrid-financial-rag-s22.onrender.com/docs) · [Health](https://hybrid-financial-rag-s22.onrender.com/health)
 
-The free service sleeps when idle. Allow about a minute for the first request.
+The Vercel dashboard loads independently. The first calculation or search after inactivity can take 60–90 seconds while the free Render API wakes up.
 
 Explore historical financial questions across 57,638 [BEIR FiQA-2018](https://huggingface.co/datasets/BeIR/fiqa) passages. Compare exact terms with semantic matches, inspect ranked evidence and follow quotations to the original document IDs. Educational retrieval research only. The discussion archive can be wrong or outdated.
 
